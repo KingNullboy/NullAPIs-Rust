@@ -183,7 +183,7 @@ pub async fn logout() -> impl IntoResponse {
 		return (StatusCode::BAD_REQUEST, Json(ApiMsg{msg: "Password must be between 12 and 64 bytes (inclusive)"})).into_response();
 	}
 
-	match db::put(&pool, sqlx::query("INSERT INTO users (username, password) VALUES ($1, $2)").bind(body.username).bind(match match tokio::task::spawn_blocking(move || bcrypt::hash(body.password, bcrypt::DEFAULT_COST)).await {
+	match db::put(&pool, sqlx::query("INSERT INTO users (username, password, version, roles) VALUES ($1, $2, 0, ARRAY['everyone'"])").bind(body.username).bind(match match tokio::task::spawn_blocking(move || bcrypt::hash(body.password, bcrypt::DEFAULT_COST)).await {
 		Ok(value) => value,
 		Err(_) => {
 			return (

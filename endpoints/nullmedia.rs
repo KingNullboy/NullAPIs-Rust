@@ -43,8 +43,8 @@ pub async fn getposts(
 		sqlx::query_as::<_, Post>(
 			"SELECT * FROM posts WHERE sub = $1 ORDER BY timestamp DESC LIMIT 25 OFFSET $2",
 		)
-		.bind(
-			body.sub
+			.bind(
+				body.sub
 				.unwrap_or("index".to_string())
 				.chars()
 				.filter(|c| c.is_ascii_alphanumeric())
@@ -52,9 +52,9 @@ pub async fn getposts(
 				.to_lowercase()
 				.chars()
 				.take(30)
-				.collect::<String>(),
-		)
-		.bind(body.offset.unwrap_or(0).max(0)),
+				.collect::<String>()
+			)
+			.bind(body.offset.unwrap_or(0).max(0)),
 	)
 	.await
 	{
@@ -97,7 +97,7 @@ pub async fn sendpost(
 					Err(_) => return (
                 		StatusCode::INTERNAL_SERVER_ERROR,
                 		Json(ApiMsg {
-                    		msg: "Something databasey failed".to_string(),
+                    		msg: "Failed to get current time".to_string(),
                 	}),
             		)
                 		.into_response()

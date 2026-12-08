@@ -1,7 +1,7 @@
 use sqlx::{
 	IntoArguments, PgPool, Postgres,
 	postgres::{PgConnectOptions, PgPoolOptions, PgQueryResult, PgRow},
-	query::{Query, QueryAs},
+	query::{Query, QueryAs, QueryScalar},
 };
 
 pub async fn connect() -> Result<PgPool, sqlx::Error> {
@@ -33,6 +33,17 @@ pub async fn getas<'q, O, A>(
 ) -> Result<Vec<O>, sqlx::Error>
 where
 	O: for<'r> sqlx::FromRow<'r, PgRow> + Send + Unpin,
+	A: IntoArguments<Postgres>,
+{
+	what.fetch_all(pool).await
+}
+
+pub async fn getsc<'q, O, A>(
+	pool: &PgPool,
+	what: QueryScalar<'q, Postgres, O, A>,
+) -> Result<Vec<O>, sqlx::Error>
+where
+	O: for<'r> sqlx::Decode<'r, Postgres> + sqlx::Type<Postgres> + Send + Unpin,
 	A: IntoArguments<Postgres>,
 {
 	what.fetch_all(pool).await

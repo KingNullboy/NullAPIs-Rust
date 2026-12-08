@@ -2,27 +2,41 @@
 name = "NullAPIs"
 version = "0.1.0"
 edition = "2024"
+default-run = "nullapis"
+
+[lib]
+name = "nullapis_dblib"
+path = "lib.rs"
 
 [[bin]]
 name = "nullapis"
 path = "main.rs"
 
+[[bin]]
+name = "nulladmin"
+path = "admin.rs"
+
 [dependencies]
-EasyRust = { git = "https://github.com/KingNullboy/EasyRust" }
+EasyRust = { git = "https://github.com/KingNullboy/EasyRust", version = "0.1.0" }
 ammonia = "4.2.5"
 axum = { version = "0.8.9", features = ["macros", "multipart"] }
 axum-ratelimit = "0.1.0"
 bcrypt = "0.19.3"
 cookie = "0.18.3"
+crossterm = "0.29.0"
 hayro-jpeg2000 = "0.5.0"
 image = { version = "0.25.10", default-features = false, features = ["png", "jpeg", "webp", "gif"] }
 infer = "0.22.0"
 jsonwebtoken = { version = "12.0.0", default-features = false, features = ["rust_crypto"] }
 jxl-oxide = "0.12.6"
+ratatui = "0.30.2"
 serde = "1.0.229"
 serde_json = "1.0.154"
+sha2 = "0.11.3"
 sqlx = { version = "0.9.1", features = ["runtime-tokio", "tls-rustls", "postgres", "uuid", "json", "macros"] }
 tokio = { version = "1.54.1", features = ["full"] }
+tui-input = { version = "0.15.5", features = ["ratatui"] }
 uuid = { version = "1.29.3", features = ["serde", "v4"] }
+zstd = "0.14.5"
 zune-core = "0.5.4"
 zune-jpegxl = "0.5.3"

@@ -54,31 +54,22 @@ pub async fn verifysession(
 		Err(_) => return Err(AuthError::Invalid),
 	};
 
-	let version = db::get(
-		pool,
-		sqlx::query("SELECT version FROM users WHERE username = $1").bind(&decoded.username),
-	)
-	.await
-	.map_err(AuthError::Database)?;
-	if version.is_empty() {
-		return Err(AuthError::Invalid);
-	}
-	if version[0]
-		.try_get::<i32, _>("version")
-		.map_err(AuthError::Database)?
-		!= decoded.v
-	{
-		return Err(AuthError::Revoked);
-	}
-
 	let user = db::get(
 		pool,
-		sqlx::query("SELECT username FROM users WHERE username = $1").bind(decoded.username),
+		sqlx::query("SELECT id, username, version, roles FROM users WHERE username = $1")
+			.bind(&decoded.username),
 	)
 	.await
 	.map_err(AuthError::Database)?;
 	if user.is_empty() {
 		return Err(AuthError::Invalid);
+	}
+	if user[0]
+		.try_get::<i32, _>("version")
+		.map_err(AuthError::Database)?
+		!= decoded.v
+	{
+		return Err(AuthError::Revoked);
 	}
 
 	Ok(user.into_iter().next().unwrap())
