@@ -22,6 +22,7 @@ pub struct Post {
 	pub id: Uuid,
 	pub sub: String,
 	pub author_username: String,
+	pub pfp: String,
 	pub title: String,
 	pub content: String,
 	pub timestamp: i64,
@@ -84,10 +85,11 @@ pub async fn sendpost(
 	State(pool): State<PgPool>,
 	Json(body): Json<PostReq>,
 ) -> impl IntoResponse {
-	match db::put(&pool, sqlx::query("INSERT INTO posts (id, sub, author_username, title, content, timestamp) VALUES ($1, $2, $3, $4, $5, $6)")
+	match db::put(&pool, sqlx::query("INSERT INTO posts (id, sub, author_username, pfp, title, content, timestamp) VALUES ($1, $2, $3, $7, $4, $5, $6)")
 		.bind(Uuid::new_v4())
 		.bind(body.sub.unwrap_or("index".to_string()).chars().filter(|c| c.is_ascii_alphanumeric()).collect::<String>().to_lowercase().chars().take(30).collect::<String>())
 		.bind(user.get::<String, _>("username"))
+		.bind(user.get::<String, _>("pfp"))
 		.bind(ammonia::clean(&body.title.unwrap_or("Untitled".to_string()).chars().take(100).collect::<String>()))
 		.bind(ammonia::clean(&body.content.unwrap_or("".to_string()).chars().take(500).collect::<String>()))
 		.bind(

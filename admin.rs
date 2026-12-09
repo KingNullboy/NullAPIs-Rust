@@ -50,6 +50,13 @@ async fn main() {
 						continue;
 					}
 				};
+				let pfp: String = match inputs("What is the new user's pfp (url or pfps/default.png)?\n> ") {
+					Ok(value) => value,
+					Err(err) => {
+						println!("Failed to get input:\n{err}");
+						continue;
+					}
+				};
 
 				if uname.len() > 32 || uname.len() < 3 {
 					println!("Username must be between 3 and 32 bytes (inclusive)");
@@ -62,7 +69,7 @@ async fn main() {
 
 				match db::put(
 					&pool,
-					sqlx::query("INSERT INTO users (username, password, version, roles) VALUES ($1, $2, 0, ARRAY['everyone'])")
+					sqlx::query("INSERT INTO users (username, password, version, roles, pfp) VALUES ($1, $2, 0, ARRAY['everyone'], $3)")
 						.bind(uname)
 						.bind(
 							match match tokio::task::spawn_blocking(move || {
@@ -82,7 +89,8 @@ async fn main() {
 									continue;
 								}
 							},
-						),
+						)
+						.bind(pfp),
 				)
 				.await
 				{
