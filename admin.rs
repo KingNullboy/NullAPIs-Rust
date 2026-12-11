@@ -50,13 +50,14 @@ async fn main() {
 						continue;
 					}
 				};
-				let pfp: String = match inputs("What is the new user's pfp (url or pfps/default.png)?\n> ") {
-					Ok(value) => value,
-					Err(err) => {
-						println!("Failed to get input:\n{err}");
-						continue;
-					}
-				};
+				let pfp: String =
+					match inputs("What is the new user's pfp (url or pfps/default.png)?\n> ") {
+						Ok(value) => value,
+						Err(err) => {
+							println!("Failed to get input:\n{err}");
+							continue;
+						}
+					};
 
 				if uname.len() > 32 || uname.len() < 3 {
 					println!("Username must be between 3 and 32 bytes (inclusive)");

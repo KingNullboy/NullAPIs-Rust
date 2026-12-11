@@ -60,7 +60,8 @@ pub async fn getposts(
 	.await
 	{
 		Ok(value) => value,
-		Err(_) => {
+		Err(err) => {
+			eprintln!("Something databasey failed: {err}");
 			return (
 				StatusCode::INTERNAL_SERVER_ERROR,
 				Json(ApiMsg {
@@ -89,7 +90,6 @@ pub async fn sendpost(
 		.bind(Uuid::new_v4())
 		.bind(body.sub.unwrap_or("index".to_string()).chars().filter(|c| c.is_ascii_alphanumeric()).collect::<String>().to_lowercase().chars().take(30).collect::<String>())
 		.bind(user.get::<String, _>("username"))
-		.bind(user.get::<String, _>("pfp"))
 		.bind(ammonia::clean(&body.title.unwrap_or("Untitled".to_string()).chars().take(100).collect::<String>()))
 		.bind(ammonia::clean(&body.content.unwrap_or("".to_string()).chars().take(500).collect::<String>()))
 		.bind(
@@ -97,15 +97,16 @@ pub async fn sendpost(
 				.duration_since(UNIX_EPOCH) {
 					Ok(value) => value,
 					Err(_) => return (
-                		StatusCode::INTERNAL_SERVER_ERROR,
-                		Json(ApiMsg {
-                    		msg: "Failed to get current time".to_string(),
-                	}),
-            		)
-                		.into_response()
+						StatusCode::INTERNAL_SERVER_ERROR,
+						Json(ApiMsg {
+							msg: "Failed to get current time".to_string(),
+					}),
+					)
+						.into_response()
 				}
 				.as_millis() as i64
 		)
+		.bind(user.get::<String, _>("pfp"))
 	)
 	.await {
 		Ok(_) => return Json(json!({ "status": "success" })).into_response(),

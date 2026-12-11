@@ -20,7 +20,7 @@ pub async fn getuser(
 	Extension(user): Extension<std::sync::Arc<PgRow>>,
 	State(_pool): State<PgPool>,
 ) -> impl IntoResponse {
-	Json(json!({ "username": user.get::<String, _>("username"), "nickname": user.get::<String, _>("nickname"), "pfp": user.get::<String, _>("pfp") }))
+	Json(json!({ "username": user.get::<String, _>("username"), "pfp": user.get::<String, _>("pfp") }))
 		.into_response()
 }
 

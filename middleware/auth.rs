@@ -56,7 +56,7 @@ pub async fn verifysession(
 
 	let user = db::get(
 		pool,
-		sqlx::query("SELECT id, username, version, roles FROM users WHERE username = $1")
+		sqlx::query("SELECT id, username, version, roles, pfp FROM users WHERE username = $1")
 			.bind(&decoded.username),
 	)
 	.await
