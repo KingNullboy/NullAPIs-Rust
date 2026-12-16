@@ -130,7 +130,7 @@ pub async fn login(State(pool): State<PgPool>, Json(body): Json<LoginReq>) -> im
 				SET_COOKIE,
 				cookie::Cookie::build(("token", token))
 					.http_only(true)
-					.same_site(cookie::SameSite::Strict)
+					.same_site(cookie::SameSite::None)
 					.secure(true)
 					.max_age(cookie::time::Duration::days(7))
 					.path("/")
@@ -164,7 +164,7 @@ pub async fn logout() -> impl IntoResponse {
 				.http_only(true)
 				.max_age(cookie::time::Duration::ZERO)
 				.secure(true)
-				.same_site(cookie::SameSite::Strict)
+				.same_site(cookie::SameSite::None)
 				.build()
 				.to_string(),
 		)],
